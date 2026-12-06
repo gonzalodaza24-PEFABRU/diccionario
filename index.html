@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diccionario</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diccionario">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f6f5f2; --card:#ffffff; --ink:#1c1c1e; --muted:#6b6b70; --line:#e4e2dc;
+  --accent:#2f5d8a; --accent-soft:#e6eef6; --pos:#8a5a2f; --pos-soft:#f5ece2;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16171a; --card:#212226; --ink:#f2f2f4; --muted:#9a9aa2; --line:#2f3036;
+    --accent:#8db8e3; --accent-soft:#25303c; --pos:#e0b48a; --pos-soft:#3a2f25;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  -webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);
+  padding:calc(env(safe-area-inset-top) + 10px) 14px 0;border-bottom:1px solid var(--line)}
+.tabs{display:flex;background:var(--line);border-radius:10px;padding:2px;margin-bottom:10px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--ink);font:600 14px/1 inherit;
+  padding:9px 0;border-radius:8px;font-family:inherit}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.search{position:relative}
+.search input{width:100%;font-size:17px;font-family:inherit;padding:11px 38px 11px 38px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);outline:none;-webkit-appearance:none}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.search .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;
+  color:var(--muted);font-size:22px;width:32px;height:32px;display:none}
+.search.has .clear{display:block}
+.letters{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;padding:8px 0}
+.letters button{height:32px;border-radius:8px;border:0;background:transparent;padding:0;
+  color:var(--ink);font:600 15px/1 inherit;font-family:inherit}
+.letters button[aria-current=true]{background:var(--accent);color:var(--card)}
+.letters button:disabled{opacity:.25}
+main{padding:6px 14px calc(env(safe-area-inset-bottom) + 30px)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px 8px}
+.sec h2{margin:0;font-size:28px;letter-spacing:-.5px}
+.sec span{color:var(--muted);font-size:13px}
+.sub{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:20px 2px 8px}
+.e{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px;box-shadow:var(--shadow)}
+.h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.w{font-weight:700;font-size:18px}
+.pv .w{color:var(--accent)}
+.pos{font-size:12px;font-weight:600;color:var(--pos);background:var(--pos-soft);padding:2px 7px;border-radius:6px}
+.spk{margin-left:auto;border:0;background:var(--accent-soft);color:var(--accent);width:32px;height:32px;
+  border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+.spk svg{width:17px;height:17px}
+.spk.sm{width:26px;height:26px;margin-left:6px}
+.spk.sm svg{width:14px;height:14px}
+.spk.on{background:var(--accent);color:#fff}
+.tr{margin-top:3px;font-size:16px}
+.ex{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:14.5px;color:var(--muted)}
+.ex .en{display:flex;align-items:center;color:var(--ink);font-style:italic}
+.note{font-size:13px;color:var(--accent);margin-top:3px}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.more{display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--accent);font:600 15px inherit;font-family:inherit;margin-top:6px}
+mark{background:transparent;color:inherit;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+</style>
+</head>
+<body>
+<header>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-w" aria-selected="true">Diccionario</button>
+    <button role="tab" id="tab-p" aria-selected="false">Phrasal verbs</button>
+  </div>
+  <div class="search" id="sbox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Buscar en inglés o español" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <button class="clear" id="clear" aria-label="Borrar">×</button>
+  </div>
+  <nav class="letters" id="letters"></nav>
+</header>
+<main id="list"></main>
+
+<script src="data.js"></script>
+<script>
+(function(){
+const {w:W, p:P, i:IRR} = window.DICT;
+const $ = s => document.querySelector(s);
+const list = $('#list'), q = $('#q'), letters = $('#letters'), sbox = $('#sbox');
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+// Precompute normalized search fields
+W.forEach(e => { e.k = norm(e[0]); e.s = norm(e[2]); });
+P.forEach(e => { e.k = norm(e[0]); e.s = norm(e[1]); });
+const byWord = new Map(W.map(e => [e.k, e]));
+
+let mode = 'w';
+let letter = { w:'A', p:'A' };
+
+// ---------- Speech (works offline with the iPhone's built-in voices) ----------
+let voice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  voice = vs.find(v => /en[-_]US/i.test(v.lang) && v.localService) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+}
+if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text, btn){
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.9; if (voice) u.voice = voice;
+  if (btn){ btn.classList.add('on'); u.onend = u.onerror = () => btn.classList.remove('on'); }
+  speechSynthesis.speak(u);
+}
+list.addEventListener('click', ev => {
+  const b = ev.target.closest('.spk'); if (b) say(b.dataset.say, b);
+  const m = ev.target.closest('.more'); if (m){ m.remove(); renderChunk(); }
+});
+
+// ---------- Rendering ----------
+function wordCard(e, note){
+  return `<div class="e"><div class="h"><span class="w">${esc(e[0])}</span><span class="pos">${esc(e[1])}</span>`+
+    `<button class="spk" data-say="${esc(e[0])}" aria-label="Escuchar">${SPK}</button></div>`+
+    (note ? `<div class="note">${note}</div>` : '')+
+    `<div class="tr">${esc(e[2])}</div>`+
+    `<div class="ex"><div class="en">${esc(e[3])}<button class="spk sm" data-say="${esc(e[3])}" aria-label="Escuchar ejemplo">${SPK}</button></div>${esc(e[4])}</div></div>`;
+}
+function pvCard(e){
+  return `<div class="e pv"><div class="h"><span class="w">${esc(e[0])}</span>`+
+    `<button class="spk" data-say="${esc(e[0])}" aria-label="Escuchar">${SPK}</button></div>`+
+    `<div class="tr">${esc(e[1])}</div>`+
+    `<div class="ex"><div class="en">${esc(e[2])}<button class="spk sm" data-say="${esc(e[2])}" aria-label="Escuchar ejemplo">${SPK}</button></div>${esc(e[3])}</div></div>`;
+}
+
+// Long letter lists render in chunks so the phone stays fast.
+let pending = [], pendingFn = null;
+const CHUNK = 120;
+function renderChunk(){
+  const part = pending.splice(0, CHUNK);
+  list.insertAdjacentHTML('beforeend', part.map(pendingFn).join('') +
+    (pending.length ? `<button class="more">Mostrar ${pending.length} más</button>` : ''));
+}
+// Load more automatically near the bottom
+window.addEventListener('scroll', () => {
+  if (!pending.length) return;
+  if (window.innerHeight + window.scrollY > document.body.scrollHeight - 900){
+    const m = list.querySelector('.more'); if (m){ m.remove(); renderChunk(); }
+  }
+}, {passive:true});
+
+function drawLetters(){
+  const src = mode === 'w' ? W : P;
+  const have = new Set(src.map(e => e.k[0].toUpperCase()));
+  letters.innerHTML = AZ.map(L =>
+    `<button ${have.has(L)?'':'disabled'} aria-current="${L===letter[mode] && !q.value.trim()}">${L}</button>`).join('');
+}
+letters.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b || b.disabled) return;
+  letter[mode] = b.textContent; q.value = ''; sbox.classList.remove('has');
+  render(); window.scrollTo(0,0);
+});
+
+function browse(){
+  const src = mode === 'w' ? W : P;
+  const L = letter[mode].toLowerCase();
+  const items = src.filter(e => e.k[0] === L);
+  list.innerHTML = `<div class="sec"><h2>${letter[mode]}</h2><span>${items.length} ${mode==='w'?'palabras':'phrasal verbs'}</span></div>`;
+  pending = items; pendingFn = mode === 'w' ? (e => wordCard(e)) : pvCard;
+  renderChunk();
+}
+
+// English endings → base form ("walked" → "walk", "cities" → "city")
+function stems(t){
+  const out = new Set();
+  const add = s => { if (s && s.length > 1) out.add(s); };
+  if (t.endsWith('ies')) add(t.slice(0,-3)+'y');
+  if (t.endsWith('ied')) add(t.slice(0,-3)+'y');
+  if (t.endsWith('es')) add(t.slice(0,-2));
+  if (t.endsWith('s')) add(t.slice(0,-1));
+  if (t.endsWith('ed')){ add(t.slice(0,-2)); add(t.slice(0,-1)); if (/(.)\1ed$/.test(t)) add(t.slice(0,-3)); }
+  if (t.endsWith('ing')){ add(t.slice(0,-3)); add(t.slice(0,-3)+'e'); if (/(.)\1ing$/.test(t)) add(t.slice(0,-4)); }
+  if (t.endsWith('ly')){ add(t.slice(0,-2)); if (t.endsWith('ily')) add(t.slice(0,-3)+'y'); }
+  if (t.endsWith('er')){ add(t.slice(0,-2)); add(t.slice(0,-1)); if (t.endsWith('ier')) add(t.slice(0,-3)+'y'); if (/(.)\1er$/.test(t)) add(t.slice(0,-3)); }
+  if (t.endsWith('est')){ add(t.slice(0,-3)); add(t.slice(0,-2)); if (t.endsWith('iest')) add(t.slice(0,-4)+'y'); if (/(.)\1est$/.test(t)) add(t.slice(0,-4)); }
+  if (t.endsWith("'s")) add(t.slice(0,-2));
+  out.delete(t);
+  return [...out];
+}
+// Spanish match: whole term or start of a word inside the translation
+function esScore(s, t){
+  if (!t) return -1;
+  const terms = s.split(/[;,/()]/).map(x => x.trim());
+  if (terms.includes(t)) return 0;
+  if (terms.some(x => x.startsWith(t))) return 1;
+  const re = new RegExp('(^|[^a-zñ])' + t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '([^a-zñ]|$)');
+  return re.test(s) ? 2 : -1;
+}
+
+function search(raw){
+  const t = norm(raw).replace(/\s+/g,' ');
+  const out = []; const used = new Set();
+  const push = (e, note) => { if (!used.has(e)){ used.add(e); out.push([e, note]); } };
+  if (mode === 'w'){
+    const ex = byWord.get(t); if (ex) push(ex);
+    const base = IRR[t]; if (base && byWord.get(base)) push(byWord.get(base), `“${esc(t)}” es una forma de <b>${esc(base)}</b>`);
+    if (!ex) stems(t).forEach(s => { const e = byWord.get(s); if (e) push(e, `“${esc(t)}” viene de <b>${esc(s)}</b>`); });
+    W.forEach(e => { if (e.k.startsWith(t)) push(e); });
+    const es = [];
+    W.forEach(e => { if (!used.has(e)){ const sc = esScore(e.s, t); if (sc >= 0) es.push([sc, e]); } });
+    es.sort((a,b) => a[0]-b[0]).forEach(x => push(x[1]));
+  }
+  // Phrasal verbs: in both tabs
+  const verb = IRR[t.split(' ')[0]] ? IRR[t.split(' ')[0]] + t.slice(t.indexOf(' ') < 0 ? t.length : t.indexOf(' ')) : t;
+  const pv = [];
+  P.forEach(e => {
+    if (e.k.startsWith(t) || e.k.startsWith(verb)) pv.push([0,e]);
+    else { const sc = esScore(e.s, t); if (sc >= 0 && t.length > 2) pv.push([1+sc, e]); }
+  });
+  pv.sort((a,b) => a[0]-b[0]);
+  return { words: out, pvs: pv.map(x => x[1]) };
+}
+
+function renderSearch(){
+  const { words, pvs } = search(q.value);
+  let html = '';
+  const LIM = 60;
+  if (mode === 'w'){
+    if (words.length) html += words.slice(0,LIM).map(([e,n]) => wordCard(e,n)).join('');
+    if (pvs.length) html += `<div class="sub">Phrasal verbs</div>` + pvs.slice(0,25).map(pvCard).join('');
+  } else {
+    if (pvs.length) html += pvs.slice(0,LIM).map(pvCard).join('');
+  }
+  pending = [];
+  list.innerHTML = html || `<div class="empty">No encontré “${esc(q.value.trim())}”.<br>Prueba con otra forma de la palabra.</div>`;
+}
+
+function render(){
+  drawLetters();
+  if (q.value.trim()) renderSearch(); else browse();
+}
+
+let timer;
+q.addEventListener('input', () => {
+  sbox.classList.toggle('has', !!q.value);
+  clearTimeout(timer); timer = setTimeout(() => { render(); window.scrollTo(0,0); }, 120);
+});
+q.addEventListener('keydown', ev => { if (ev.key === 'Enter') q.blur(); });
+$('#clear').addEventListener('click', () => { q.value=''; sbox.classList.remove('has'); render(); q.focus(); });
+
+function setMode(m){
+  mode = m;
+  $('#tab-w').setAttribute('aria-selected', m==='w');
+  $('#tab-p').setAttribute('aria-selected', m==='p');
+  q.placeholder = m==='w' ? 'Buscar en inglés o español' : 'Buscar phrasal verb (ej. give up)';
+  render(); window.scrollTo(0,0);
+}
+$('#tab-w').addEventListener('click', () => setMode('w'));
+$('#tab-p').addEventListener('click', () => setMode('p'));
+
+render();
+
+// Offline support
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  navigator.serviceWorker.register('sw.js');
+}
+})();
+</script>
+</body>
+</html>
